@@ -1,6 +1,21 @@
 name: Publish toolchain
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - Enter-PortableHaskell.ps1
+      - Launch-Haskell-LSP.cmd
+      - Launch-Haskell-LSP.ps1
+      - Open-PortableHaskell-VSCode.ps1
+      - LICENSE
+      - OFFLINE-GUARANTEE.md
+      - THIRD_PARTY_NOTICES.md
+      - examples/**
+      - native/**
+      - scripts/**
+      - vscode-extensions/**
+      - .github/workflows/release-toolchain.yml
   workflow_dispatch:
     inputs:
       ghc:
@@ -23,6 +38,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: publish-toolchain
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: windows-latest
@@ -43,16 +62,16 @@ jobs:
         uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: C:\ghcup\cache
-          key: ghcup-windows-${{ inputs.ghc }}-${{ inputs.cabal }}-${{ inputs.hls }}-${{ inputs.stack }}
+          key: ghcup-windows-${{ inputs.ghc || '9.10.3' }}-${{ inputs.cabal || '3.16.1.0' }}-${{ inputs.hls || '2.14.0.0' }}-${{ inputs.stack || '3.11.1' }}
 
       - name: Build portable toolchain
         shell: powershell
         run: |
           .\scripts\build-toolchain.ps1 `
-            -GhcVersion '${{ inputs.ghc }}' `
-            -CabalVersion '${{ inputs.cabal }}' `
-            -HlsVersion '${{ inputs.hls }}' `
-            -StackVersion '${{ inputs.stack }}' `
+            -GhcVersion '${{ inputs.ghc || '9.10.3' }}' `
+            -CabalVersion '${{ inputs.cabal || '3.16.1.0' }}' `
+            -HlsVersion '${{ inputs.hls || '2.14.0.0' }}' `
+            -StackVersion '${{ inputs.stack || '3.11.1' }}' `
             -OutputDirectory "$env:RUNNER_TEMP\dist" `
             -Ghcup "$env:RUNNER_TEMP\ghcup.exe" `
             -GhcupSha256 "$env:GHCUP_SHA256"
