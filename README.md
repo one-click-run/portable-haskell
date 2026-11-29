@@ -35,8 +35,8 @@ irm "https://raw.githubusercontent.com/one-click-run/portable-haskell/main/init.
 启动包内原生 HLS 入口，不需要修改系统环境变量。这个入口的可复现 C 源码位于
 `native/Launch-Haskell-LSP.c`。发布包同时内置固定版本的 `haskell.haskell` 与其
 `haskell.language-haskell` 依赖；入口会校验 VSIX 后离线安装到包内独立扩展目录，
-不会访问 Marketplace，也不会读写用户的全局扩展目录。专用设置只写入包内自动生成的
-`Portable-Haskell.code-workspace` 和隔离的 VS Code 用户数据目录，不会修改 VS Code
+不会访问 Marketplace，也不会读写用户的全局扩展目录。专用设置只写入包内隔离的
+VS Code 用户数据目录（`data\vscode-user-data\User\settings.json`），直接打开示例工程目录，不会修改 VS Code
 用户设置或示例目录的 `.vscode/settings.json`。自定义 VS Code 位置可通过
 `ONE_CLICK_RUN_VSCODE` 指向 `code.cmd` 或 `Code.exe`。
 
